@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080b12" />
+    <meta name="description" content="A fast, playable 3D highway racer built with Three.js." />
+    <title>Neon Run — 3D Racing</title>
+    <script type="module" crossorigin src="/assets/index-BxI1Hxn2.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/three-vendor-DLOQGwv1.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-DzqHe2v3.css">
+  </head>
+  <body>
+    <canvas id="game-canvas" aria-label="3D racing game"></canvas>
+    <main id="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Neon Run home"><span class="brand-mark">N</span> NEON<span>RUN</span></a>
+        <div class="top-actions">
+          <div class="wallet-chip">◉ <strong id="wallet-coins">0</strong></div>
+          <div class="best-chip">BEST <strong id="best-score">0</strong></div>
+          <button class="icon-button" id="open-settings" aria-label="Open settings">⚙</button>
+        </div>
+      </header>
+
+      <section class="hud" id="game-hud" hidden aria-live="polite">
+        <div class="hud-stats">
+          <div class="stat-card"><span>SCORE</span><strong id="score-value">000000</strong></div>
+          <div class="stat-card"><span>DISTANCE</span><strong id="distance-value">0 <small>m</small></strong></div>
+          <div class="stat-card"><span>COINS</span><strong id="coin-value">0</strong></div>
+          <div class="stat-card"><span>SPEED / LEVEL</span><strong><span id="speed-value">0</span><small> km/h</small> <i id="level-value">LV 1</i></strong></div>
+          <div class="stat-card nitro-card"><span>NITRO <small id="nitro-label">100%</small></span><div class="nitro-track"><i id="nitro-fill"></i></div></div>
+        </div>
+        <button class="icon-button pause-button" id="pause-game" aria-label="Pause game">Ⅱ</button>
+      </section>
+
+      <section class="touch-controls" id="touch-controls" hidden aria-label="Touch driving controls">
+        <div class="touch-steering">
+          <button class="touch-button" data-control="left" aria-label="Steer left">←</button>
+          <button class="touch-button" data-control="right" aria-label="Steer right">→</button>
+        </div>
+        <div class="touch-pedals">
+          <button class="touch-button pedal" data-control="brake" aria-label="Brake">BRAKE</button>
+          <button class="touch-button pedal accelerate" data-control="accelerate" aria-label="Accelerate">GO</button>
+          <button class="touch-button jump" data-control="jump" aria-label="Jump">JUMP</button>
+          <button class="touch-button boost" data-control="boost" aria-label="Activate nitro boost">N₂O</button>
+        </div>
+      </section>
+      <div class="speed-lines" id="speed-lines" hidden aria-hidden="true"></div>
+
+      <div class="screen-layer" id="screen-layer">
+        <section class="screen home-screen" data-screen="home">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="live-dot"></span> HIGH SPEED. NO LIMITS.</p>
+            <h1>OWN THE<br /><em>ROAD.</em></h1>
+            <p class="intro">Thread through traffic, collect the glow and chase your next personal best.</p>
+            <div class="home-actions">
+              <button class="primary-button" id="play-game">START RACE <span>↗</span></button>
+              <button class="secondary-button" id="open-garage">GARAGE <span>◈</span></button>
+              <button class="secondary-button" id="open-leaderboard">LEADERBOARD <span>↗</span></button>
+            </div>
+            <p class="keyboard-hint">← → / A D STEER <b>·</b> ↑ / W ACCELERATE <b>·</b> SPACE JUMP <b>·</b> ESC PAUSE</p>
+          </div>
+          <div class="hero-number">01<span>/∞</span></div>
+        </section>
+
+        <section class="screen compact-screen garage-screen" data-screen="garage" hidden>
+          <div class="menu-card">
+            <p class="eyebrow">YOUR MACHINE</p><h2>THE GARAGE</h2>
+            <p class="subcopy">Choose a ride. Every car is ready to race.</p>
+            <p class="garage-bank">BANKED COINS <strong id="garage-wallet">0</strong></p>
+            <div class="car-picker">
+              <button class="car-option selected" data-car="red" aria-pressed="true"><span class="car-swatch red"></span><strong>SCARLET GT</strong><small>Red · Street</small></button>
+              <button class="car-option" data-car="blue" aria-pressed="false"><span class="car-swatch blue"></span><strong>VOLT R</strong><small>Blue · Electric</small></button>
+              <button class="car-option" data-car="black" aria-pressed="false"><span class="car-swatch black"></span><strong>NIGHTFALL</strong><small>Black · Stealth</small></button>
+              <button class="car-option" data-car="white" aria-pressed="false"><span class="car-swatch white"></span><strong>ICE PHANTOM</strong><small>White · Aero</small></button>
+              <button class="car-option" data-car="yellow" aria-pressed="false"><span class="car-swatch yellow"></span><strong>SOLAR XR</strong><small>Yellow · Sport</small></button>
+              <button class="car-option" data-car="neon" aria-pressed="false"><span class="car-swatch neon"></span><strong>NEON APEX</strong><small>Neon · Track</small></button>
+            </div>
+            <p class="garage-bank">WHEEL FINISH</p>
+            <div class="wheel-picker" role="group" aria-label="Wheel finish">
+              <button class="wheel-option selected" data-wheel="silver" aria-pressed="true"><i class="wheel-swatch silver"></i>SILVER</button>
+              <button class="wheel-option" data-wheel="black" aria-pressed="false"><i class="wheel-swatch black"></i>BLACK</button>
+              <button class="wheel-option" data-wheel="gold" aria-pressed="false"><i class="wheel-swatch gold"></i>GOLD</button>
+              <button class="wheel-option" data-wheel="neon" aria-pressed="false"><i class="wheel-swatch neon"></i>NEON</button>
+            </div>
+            <div class="upgrade-list">
+              <button class="upgrade-option" data-upgrade="engine"><span><strong>ENGINE</strong><small>Acceleration <b data-upgrade-level="engine">LV 0</b></small></span><b data-upgrade-cost="engine">50 ◉</b></button>
+              <button class="upgrade-option" data-upgrade="speed"><span><strong>SPEED</strong><small>Top speed <b data-upgrade-level="speed">LV 0</b></small></span><b data-upgrade-cost="speed">50 ◉</b></button>
+              <button class="upgrade-option" data-upgrade="nitro"><span><strong>NITRO</strong><small>Tank capacity <b data-upgrade-level="nitro">LV 0</b></small></span><b data-upgrade-cost="nitro">50 ◉</b></button>
+              <button class="upgrade-option" data-upgrade="handling"><span><strong>HANDLING</strong><small>Steering response <b data-upgrade-level="handling">LV 0</b></small></span><b data-upgrade-cost="handling">50 ◉</b></button>
+            </div>
+            <div class="menu-actions"><button class="primary-button" id="garage-race">RACE THIS CAR <span>↗</span></button><button class="text-button" data-back-home>← BACK</button></div>
+          </div>
+        </section>
+
+        <section class="screen compact-screen" data-screen="settings" hidden>
+          <div class="menu-card">
+            <p class="eyebrow">MAKE IT YOURS</p><h2>SETTINGS</h2>
+            <label class="setting-row"><span><strong>SOUND</strong><small>Engine, effects and music</small></span><input id="sound-toggle" type="checkbox" /><i class="toggle"></i></label>
+            <label class="environment-row" for="environment-select"><span><strong>ENVIRONMENT</strong><small>Lighting and weather</small></span><select id="environment-select"><option value="day">Daylight</option><option value="night">Night drive</option><option value="rain">Rainstorm</option><option value="fog">Heavy fog</option></select></label>
+            <div class="menu-actions"><button class="primary-button" data-back-home>DONE <span>✓</span></button></div>
+          </div>
+        </section>
+
+        <section class="screen compact-screen" data-screen="leaderboard" hidden>
+          <div class="menu-card small-card">
+            <p class="eyebrow">THE FASTEST RUNS</p><h2>LEADERBOARD</h2>
+            <ol class="leaderboard-list" id="leaderboard-list"></ol>
+            <div class="menu-actions"><button class="primary-button" data-back-home>BACK <span>↗</span></button></div>
+          </div>
+        </section>
+
+        <section class="screen compact-screen" data-screen="paused" hidden>
+          <div class="menu-card small-card">
+            <p class="eyebrow">TAKE A BREATHER</p><h2>PAUSED</h2>
+            <div class="menu-actions vertical-actions"><button class="primary-button" id="resume-game">KEEP RACING <span>↗</span></button><button class="secondary-button" id="quit-to-menu">MAIN MENU</button></div>
+          </div>
+        </section>
+
+        <section class="screen compact-screen" data-screen="countdown" hidden>
+          <div class="countdown-wrap"><p class="eyebrow">GET READY</p><strong id="countdown-number">3</strong><p>THE ROAD IS YOURS</p></div>
+        </section>
+
+        <section class="screen compact-screen" data-screen="gameover" hidden>
+          <div class="menu-card small-card">
+            <p class="eyebrow">RUN COMPLETE</p><h2>WIPEOUT.</h2>
+            <div class="result-grid"><div><span>YOUR SCORE</span><strong id="final-score">0</strong></div><div><span>BEST SCORE</span><strong id="final-best">0</strong></div><div><span>DISTANCE</span><strong id="final-distance">0 m</strong></div><div><span>COINS</span><strong id="final-coins">0</strong></div></div>
+            <div class="menu-actions vertical-actions"><button class="primary-button" id="restart-game">RACE AGAIN <span>↗</span></button><button class="secondary-button" id="gameover-menu">MAIN MENU</button></div>
+          </div>
+        </section>
+      </div>
+      <div class="toast" id="toast" role="status" hidden></div>
+    </main>
+  </body>
+</html>
